@@ -74,15 +74,20 @@ export default function KennisbankArticleDetail() {
   const isIntegrationGuide = article.type === "Handleiding"
   const showSupplementaryContent = !article.hideSupplementaryContent
   const contents = [
-    ["introductie", article.introTitle],
-    ...article.sections.map((section) => [section.id, section.title]),
+    ...(article.introTitle ? [["introductie", article.introTitle]] : []),
+    ...article.sections.flatMap((section) => [
+      ...(section.hideFromContents ? [] : [[section.id, section.title]]),
+      ...(section.subsections || [])
+        .filter((subsection) => subsection.id)
+        .map((subsection) => [subsection.id, subsection.title]),
+    ]),
     ...(!isIntegrationGuide && !article.hideSendwiseSection ? [["sendwise", "Hoe helpt Sendwise?"]] : []),
     ...(showSupplementaryContent ? [["samenvatting", "Samengevat"], ["veelgestelde-vragen", "Veelgestelde vragen"]] : []),
     ...(!isIntegrationGuide && showSupplementaryContent ? [["bronnen", "Bronnen"]] : []),
   ]
 
   const relatedArticles = Object.entries(KNOWLEDGE_ARTICLES)
-    .filter(([path]) => path !== pathname)
+    .filter(([path, related]) => path !== pathname && !related.hideFromRelatedArticles)
     .sort(([, left], [, right]) => Number(right.category === article.category) - Number(left.category === article.category))
     .slice(0, 3)
 
@@ -110,7 +115,7 @@ export default function KennisbankArticleDetail() {
             Terug naar kennisbank
           </Link>
 
-          <div className="mt-10 grid items-center gap-10 lg:grid-cols-[1.06fr_0.94fr] lg:gap-16">
+          <div className={article.hideHeroImage ? "mt-10" : "mt-10 grid items-center gap-10 lg:grid-cols-[1.06fr_0.94fr] lg:gap-16"}>
             <div className="max-w-4xl">
               <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#1a5ee5]">
                 <FiBookOpen aria-hidden="true" />
@@ -120,7 +125,7 @@ export default function KennisbankArticleDetail() {
                 {article.title}
               </h1>
               <p className="mt-7 max-w-4xl text-[1.08rem] leading-8 text-[#526078] sm:text-[1.18rem]">
-                {article.excerpt}
+                {article.heroIntro || article.excerpt}
               </p>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-t border-[#dce3ec] pt-6">
                 <MetaItem icon={FiUser}>Sendwise Team</MetaItem>
@@ -129,26 +134,28 @@ export default function KennisbankArticleDetail() {
               </div>
             </div>
 
-            <div className={`relative overflow-hidden rounded-[30px] border border-[#dce7f4] ${article.imageBackground || "bg-[#eef3f8]"} shadow-[0_28px_75px_rgba(15,23,42,0.13)]`}>
-              <img
-                src={article.image}
-                alt={article.imageAlt}
-                width="1200"
-                height="900"
-                fetchPriority="high"
-                loading="eager"
-                decoding="async"
-                className={`aspect-[4/3] h-full w-full ${article.imageClassName || `object-cover ${article.imagePosition || "object-center"}`}`}
-              />
-              {article.imageCredit ? (
-                <p className="border-t border-[#dce7f4] bg-white px-5 py-3 text-xs leading-5 text-[#667085]">
-                  Beeld: {" "}
-                  <a href={article.imageCredit.href} target="_blank" rel="noreferrer" className="font-semibold text-[#1a5ee5] underline decoration-[#1a5ee5]/30 underline-offset-4">
-                    {article.imageCredit.label}
-                  </a>
-                </p>
-              ) : null}
-            </div>
+            {!article.hideHeroImage ? (
+              <div className={`relative overflow-hidden rounded-[30px] border border-[#dce7f4] ${article.imageBackground || "bg-[#eef3f8]"} shadow-[0_28px_75px_rgba(15,23,42,0.13)]`}>
+                <img
+                  src={article.image}
+                  alt={article.imageAlt}
+                  width="1200"
+                  height="900"
+                  fetchPriority="high"
+                  loading="eager"
+                  decoding="async"
+                  className={`aspect-[4/3] h-full w-full ${article.imageClassName || `object-cover ${article.imagePosition || "object-center"}`}`}
+                />
+                {article.imageCredit ? (
+                  <p className="border-t border-[#dce7f4] bg-white px-5 py-3 text-xs leading-5 text-[#667085]">
+                    Beeld: {" "}
+                    <a href={article.imageCredit.href} target="_blank" rel="noreferrer" className="font-semibold text-[#1a5ee5] underline decoration-[#1a5ee5]/30 underline-offset-4">
+                      {article.imageCredit.label}
+                    </a>
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </div>
       </header>
@@ -181,14 +188,16 @@ export default function KennisbankArticleDetail() {
               <p className="mt-3 text-[1.08rem] leading-8 text-[#334155] sm:text-[1.14rem]">{article.quickAnswer}</p>
             </section> : null}
 
-            <section className="mt-14">
-              <ArticleHeading id="introductie" eyebrow={article.introEyebrow}>
-                {article.introTitle}
-              </ArticleHeading>
-              <div className="mt-5 space-y-5 text-[1rem] leading-8 text-[#526078] sm:text-[1.06rem]">
-                {article.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-              </div>
-            </section>
+            {article.introTitle ? (
+              <section className="mt-14">
+                <ArticleHeading id="introductie" eyebrow={article.introEyebrow}>
+                  {article.introTitle}
+                </ArticleHeading>
+                <div className="mt-5 space-y-5 text-[1rem] leading-8 text-[#526078] sm:text-[1.06rem]">
+                  {article.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                </div>
+              </section>
+            ) : null}
 
             {article.sections.map((section) => (
               <section key={section.id} className="mt-14">
@@ -279,7 +288,7 @@ export default function KennisbankArticleDetail() {
                   <div className="mt-8 space-y-8">
                     {section.subsections.map((subsection) => (
                       <div key={subsection.title} className="border-l-2 border-[#cfe0fb] pl-5 sm:pl-6">
-                        <h3 className="inter-semibold text-[1.3rem] leading-tight text-[#0d1321] sm:text-[1.5rem]">{subsection.title}</h3>
+                        <h3 id={subsection.id} className={`inter-semibold text-[1.3rem] leading-tight text-[#0d1321] sm:text-[1.5rem]${subsection.id ? " scroll-mt-36" : ""}`}>{subsection.title}</h3>
                         <div className="mt-3 space-y-3 text-[1rem] leading-8 text-[#526078]">
                           {subsection.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                         </div>
@@ -295,6 +304,10 @@ export default function KennisbankArticleDetail() {
                 ) : null}
               </section>
             ))}
+
+            {article.closing ? (
+              <p className="mt-10 text-[1rem] leading-8 text-[#526078] sm:text-[1.06rem]">{article.closing}</p>
+            ) : null}
 
             {!isIntegrationGuide && !article.hideSendwiseSection ? (
               <section className="mt-14">

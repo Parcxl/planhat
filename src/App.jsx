@@ -67,7 +67,11 @@ const criticalImagesByPath = {
   "/kennisbank/postnl-energietoeslag-vrachtwagenheffing": ["/postnl-icoon.webp"],
   "/kennisbank/welke-vervoerder-webshop": ["/sendwise-hero-delivery-van.jpg"],
   ...Object.fromEntries(CARRIER_ARTICLE_PATHS.map((path) => [path, [CARRIER_ARTICLES[path].image]])),
-  ...Object.fromEntries(KNOWLEDGE_ARTICLE_PATHS.map((path) => [path, [KNOWLEDGE_ARTICLES[path].image]])),
+  ...Object.fromEntries(
+    KNOWLEDGE_ARTICLE_PATHS
+      .filter((path) => !KNOWLEDGE_ARTICLES[path].hideHeroImage)
+      .map((path) => [path, [KNOWLEDGE_ARTICLES[path].image]]),
+  ),
 }
 
 const syncCriticalPreloadLinks = (sources) => {
