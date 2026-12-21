@@ -54,7 +54,7 @@ export const SHIPPING_RATES_2027_ARTICLE = {
         ],
       },
     ],
-    closing: "We bedanken je voor de prettige samenwerking in 2026 en kijken ernaar uit om die in 2027 voort te zetten. Namens het hele team wensen we je fijne feestdagen en een goed nieuwjaar. Heb je vragen over de tariefwijzigingen? Neem gerust contact met ons op.",
+    closing: "We bedanken je voor de prettige samenwerking in 2026 en kijken ernaar uit om die in 2027 voort te zetten. Namens het hele team wensen we je fijne feestdagen en een gelukkig nieuwjaar. Heb je vragen over de tariefwijzigingen? Neem gerust contact met ons op.",
     about: ["Verzendtarieven 2027", "DHL", "FedEx", "Connect", "PostNL"],
     breadcrumb: "Verzendtarieven en toeslagen vanaf 2027",
   },
