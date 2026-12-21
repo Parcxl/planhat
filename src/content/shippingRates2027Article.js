@@ -48,7 +48,7 @@ export const SHIPPING_RATES_2027_ARTICLE = {
             id: "postnl",
             title: "PostNL",
             paragraphs: [
-              "De tariefindexering van PostNL voor 2027 is nog niet bekend. Zodra we meer weten, werken we dit artikel bij.",
+              "Per 1 januari 2027 betaal je 5% meer voor verzending met PostNL.",
             ],
           },
         ],
